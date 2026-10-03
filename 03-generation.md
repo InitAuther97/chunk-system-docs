@@ -40,6 +40,10 @@ Vanilla does exactly this by modifying the individual chunk generation approach 
 To put it specifically, it divides task into parts that have different **requirement**s of surrounding chunks, sorted them
 in an order and defines a **block state write radius** for each part to enforce locality.
 
+The result of this split is that, instead of a "fully generated or empty" property, the chunk has a "status" property,
+marking its current position in the pyramid so the generation can continue on demand instead of discarding intermediate
+data.
+
 ## Chunk Status
 
 The chunk generation task is split into multiple stages. These stages are defined in `ChunkStatus`. Works done on each 
@@ -47,6 +51,7 @@ stage and the order of the stages and other properties are defined in `ChunkPyra
 as a per-chunk generation task, but with extra properties modelling the above dependency requirements. The **requirements** 
 define the radius of chunks and their target status required to run generation task for this chunk. **Write radius**
 specifies a radius where chunks within this range are modified during the generation of a given chunk at this stage.
+All chunks begin at the lowest status in a generation pipeline.
 
 Unless otherwise specified, for a specific chunk to reach a chunk status in the pyramid does not require any neighbor 
 chunk to reach a specific status, and does not change the block state in any chunk.
