@@ -13,10 +13,10 @@ whole chunk system:
 
 ## Scheduling
 
-If you ever started your game and wandered around, you may notice that only a small portion of the map is visible. If
-further, you ever played it for a while, you may notice that only a small portion of the map is *active*. To save resources, 
-the game only keeps a portion of world, around you **or something**, active, running game logics. Other parts of them are 
-invisible, or unloaded from the memory into the disk. 
+If you ever started your game and wandered around, you may notice that only a small portion of the world is visible. If
+further, you ever played it for a while, you may notice that only a small portion of the world is *active*. To save 
+resources, the game only keeps a portion of world, around you **or something**, active, running game logics. Other parts
+of them are invisible, or unloaded from the memory into the disk. 
 
 This won't happen out of nothing, and we'll talk about these later.
 

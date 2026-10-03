@@ -24,8 +24,3 @@ The core controlling logic is located within `DistanceManager` and its implement
 or later, `TicketStorage` is also a core component of this system.
 
 ### Ticket
-
-This system introduces `Ticket` to represent the need of a chunk. When a chunk is needed by the ticking logic, a `Ticket`
-is added to the position and keeps the chunk valid. Each `Ticket` comes with its **type**, `TicketType`, which represents
-the properties of the ticket, such as its lifespan. A ticket may have a lifespan and expire after some ticks, or be valid
-all the time until it's manually removed. Each `Ticket` also comes with an important concept, a **level**. 

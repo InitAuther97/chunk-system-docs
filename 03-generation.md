@@ -1,5 +1,5 @@
 # Generation
-\
+
 ## Dependency
 
 The fact is that, although we divide world into chunks, we cannot generate each chunk individually. If you actually play
@@ -29,8 +29,8 @@ and optionally put some blocks into this and surrounding chunks. Generating a ch
 some random far-away chunks or put blocks into random far-away chunks.
 
 Another key insight is that you don't need everything be ready in the surrounding chunk when you are generating this 
-chunk. To determine the height of a structure laying across the chunk border, you typically only need to know the 
-surrounding chunks' surface heights, instead of a very ready, well populated chunk: you don't really need other stuffs.
+chunk. To determine the height of a structure laying across the chunks, you typically only need to know the surrounding 
+chunks' surface heights, instead of a very ready, well populated chunk: you don't really need other stuffs.
 
 With this locality, by limiting the range a specific chunk generation can affect, splitting into multiple stages and 
 properly arrange dependencies across chunks in different stages, the world generation now seems finite and won't chain 
@@ -51,32 +51,32 @@ specifies a radius where chunks within this range are modified during the genera
 Unless otherwise specified, for a specific chunk to reach a chunk status in the pyramid does not require any neighbor 
 chunk to reach a specific status, and does not change the block state in any chunk.
 
-Given a chunk pyramid `P:=(S_0, S_1, ..., S_n)` where `S_i` denotes the i-th status the chunk will reach, `R(S_i):S -> 
-{S_j in P | (S_j, N*)}` denotes all requirements of status S and `WR(S_i):S -> Z` denotes the write radius of status `S_i`,
-where `N*` denotes positive integers and `Z` denotes all integers.
+Given a chunk pyramid $P:=(S_0, S_1, ..., S_n)$ where $S_i$ denotes the i-th status the chunk will reach, $R(S_i):S \to 
+\{S_j \in P | (S_j, \mathbb{N}^*)\}$ denotes all requirements of status S and $WR(S_i):S \to \mathbb{Z}$ denotes the write
+radius of status $S_i$, where $\mathbb{N}^*$ denotes positive integers and $\mathbb{Z}$ denotes all integers.
 
-We use `C_i:=(x_i, y_i)` to denote a specific chunk where `x_i` and `y_i` is its chunk coordinate and `S(C_i)` to denote 
-its current chunk status. We also use `NB(C_i, n):={C_j | |x_j - x_i| <= n, |y_j - y_i| <= n}` to denote chunks within a 
-radius of `n` from `C_i`. It is obvious that `NB(C_i, n) = None when n < 0`.
+We use $C_i:=(x_i, y_i)$ to denote a specific chunk where $x_i$ and $y_i$ is its chunk coordinate and $S(C_i)$ to denote 
+its current chunk status. We also use $NB(C_i, n):=\{C_j | |x_j - x_i| \le n, |y_j - y_i| \le n\}$ to denote chunks within a 
+radius of $n$ from $C_i$. It is obvious that $NB(C_i, n) = \emptyset, n \lt 0$.
 
-It is obvious that, for a given chunk `C_i` generating at status `S_i`, these facts held:
-1. `S(C_i)=S_(i-1)`. The chunk status progresses in the order defined by chunk pyramid `P`.
-2. For any dependency `(S_j, n) in R(S_i)`, it is always held as a prerequisite that `j < i`. Otherwise, world generation
+It is obvious that, for a given chunk $C_i$ generating at status $S_i$, these facts held:
+1. $S(C_i)=S_{i-1}$. The chunk status progresses in the order defined by chunk pyramid $P$.
+2. $\forall (S_j, n) \in R(S_i)$, it is always held as a prerequisite that $j \lt i$. Otherwise, world generation
    cannot begin reasonably and will soft-deadlock as neighbor chunks may require each other to progress first.
-3. For any dependency `(S_j, n) in R(S_i)`, for any chunk `C_m in NB(C_i, n)`, and for its chunk status `S_k = S(C_m)`, 
-   it is guaranteed by the chunk system that `k >= j`. This means that all requirements are fulfilled before generation.
-4. For any chunk `C_j in NB(C_i, WR(C_i))`, the chunk system guarantees that you can write block states into them. For any
+3. $\forall (S_j, n) \in R(S_i), \forall C_m \in NB(C_i, n), S_k = S(C_m)$, 
+   it is guaranteed by the chunk system that $k \ge j$. This means that all requirements are fulfilled before generation.
+4. $\forall C_j \in NB(C_i, WR(C_i))$, the chunk system guarantees that you can write block states into them. For any
    chunk other than these, no writes are allowed and will be filtered out from all writes.
 
 The chunk system scheduler also guarantees extra contracts, such as follows:
-1. For any dependency `(S_j, n) in R(S_i)`, for any chunk `C_m in NB(C_i, n)`, and for its chunk status `S_k = S(C_m)`,
-   it is guaranteed by the chunk system that the chunk is immediately and always available at status `S_k` during the 
-   generation task. This removes unnecessary waits on the worldgen worker.
+1. $\forall (S_j, n) \in R(S_i), \forall C_m \in NB(C_i, n), S_k = S(C_m)$, it is guaranteed by the chunk system that the
+   chunk is immediately and always available at status $S_k$ during the generation task. This removes unnecessary waits 
+   on the worldgen worker.
 
-Let's assume we have a ChunkPyramid with the following arguments: `P=(S_0, S_1, S_2, S_3, S_4, S_5)`, where 
-`R(S_2) = {(S_1, 8)}`, `R(S_3) = {(S_2, 1)}`, `R(S_4) = {(S_1, 8), (S_3, 1)}`, `R(S_5) = {(S_4,4)}`, and draw a grid, 
-with numbers at the center of the grid representing the highest reached chunk status during the generation of chunk `(0, 0)`
-from `S_0` to `S_5`, which will give us something like this:
+Let's assume we have a ChunkPyramid with the following arguments: $P=(S_0, S_1, S_2, S_3, S_4, S_5)$, where 
+$R(S_2) = \{(S_1, 8)\}$, $R(S_3) = \{(S_2, 1)\}$, $R(S_4) = \{(S_1, 8), (S_3, 1)\}$, $R(S_5) = \{(S_4,4)\}$, and draw a grid, 
+with numbers at the center of the grid representing the highest reached chunk status during the generation of chunk $(0, 0)$
+from $S_0$ to $S_5$, which will give us something like this:
 ```
 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
